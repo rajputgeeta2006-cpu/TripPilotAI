@@ -1,0 +1,1135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripPilot AI | Explore Beyond</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        .planner-section {
+            margin: 55px 0;
+        }
+
+        .planner-card {
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 18px;
+            padding: 28px;
+            margin-top: 22px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+        }
+
+        .planner-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .planner-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .planner-field label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .planner-field input,
+        .planner-field select {
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font: inherit;
+            width: 100%;
+            box-sizing: border-box;
+            background: white;
+        }
+
+        .planner-submit {
+            margin-top: 20px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            background: #183d35;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .planner-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .planner-result {
+            margin-top: 25px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .planner-day {
+            padding: 18px;
+            margin: 15px 0;
+            border: 1px solid #e8e8e8;
+            border-radius: 12px;
+            background: #fafbf9;
+        }
+
+        .planner-day h3 {
+            margin-top: 0;
+        }
+
+        .planner-activity {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .planner-activity:last-child {
+            border-bottom: none;
+        }
+
+        .planner-error {
+            color: #b42318;
+            font-weight: 600;
+        }
+
+        .planner-total {
+            padding: 18px;
+            border-radius: 12px;
+            background: #edf6f0;
+            margin-top: 18px;
+        }
+
+        @media(max-width: 650px) {
+            .planner-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .planner-card {
+                padding: 18px;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <a class="brand" href="#">
+            <span class="brand-icon">✦</span>
+            <span>TripPilot<span class="brand-ai"> AI</span></span>
+        </a>
+
+        <p class="menu-label">WORKSPACE</p>
+
+        <nav>
+            <a class="nav-link active" href="#home">⌂ <span>Discover</span></a>
+            <a class="nav-link" href="#flights">✈ <span>Flights</span></a>
+            <a class="nav-link" href="#planner">✦ <span>AI Planner</span></a>
+            <a class="nav-link" href="#hotels">⌂ <span>Hotels</span></a>
+            <a class="nav-link" href="#assistant">✧ <span>AI Assistant</span></a>
+            <a class="nav-link" href="#my-trips">▤ <span>My Trips</span></a>
+            <a class="nav-link" href="#my-bookings">
+    ✈ <span>My Bookings</span>
+</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="side-tip">
+                <span>✦ TRAVEL SMARTER</span>
+                <p>Your next great story begins with a destination.</p>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">T</div>
+                <div>
+                    <strong>Traveller</strong>
+                    <small>Explorer account</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content" id="home">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">YOUR PERSONAL TRAVEL COMPANION</span>
+                <h2>Discover your next escape.</h2>
+            </div>
+
+            <div class="top-actions">
+                <span class="live-status"><i></i> AI ONLINE</span>
+                <button class="avatar">T</button>
+            </div>
+        </header>
+
+        <section class="hero">
+            <div class="hero-content">
+                <span class="hero-tag">✦ THE WORLD IS WAITING</span>
+                <h1>Travel beyond<br>the <em>ordinary.</em></h1>
+                <p>Tell us where your heart wants to go. We'll help you plan the journey.</p>
+                <a href="#planner" class="hero-button">Plan with AI <span>↗</span></a>
+            </div>
+
+            <div class="hero-note">
+                <span>01 / EXPLORE</span>
+                <p>Find places<br>that move you.</p>
+            </div>
+        </section>
+
+        <!-- FLIGHT SEARCH -->
+
+        <section class="search-section" id="flights">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">START YOUR JOURNEY</span>
+                    <h2>Where to next?</h2>
+                </div>
+                <span class="demo-label">DEMO SEARCH</span>
+            </div>
+
+            <div class="search-card">
+                <div class="field">
+                    <label>FROM</label>
+                    <input id="origin" placeholder="e.g. Pune" value="Pune">
+                </div>
+
+                <div class="swap-icon">⇄</div>
+
+                <div class="field">
+                    <label>DESTINATION</label>
+                    <input id="destination" placeholder="e.g. Delhi" value="Delhi">
+                </div>
+
+                <button class="search-button" onclick="searchFlights()">
+                    Search flights ↗
+                </button>
+            </div>
+
+            <div id="flight-results" class="results"></div>
+        </section>
+
+        <!-- AI ITINERARY PLANNER -->
+         <section class="planner-section" id="planner">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">YOUR JOURNEY, DESIGNED BY AI</span>
+            <h2>Plan your perfect trip.</h2>
+        </div>
+        <span class="demo-label">AI ITINERARY</span>
+    </div>
+
+    <div class="planner-card">
+
+        <p>
+            Tell us your travel preferences.
+            TripPilot AI will create a day-wise travel plan for you.
+        </p>
+
+        <form id="itinerary-form">
+
+            <div class="planner-grid">
+
+                <div class="planner-field">
+                    <label for="trip-destination">DESTINATION</label>
+                    <input id="trip-destination" type="text"
+                           placeholder="e.g. Goa" required maxlength="100">
+                </div>
+
+                <div class="planner-field">
+                    <label for="trip-days">NUMBER OF DAYS</label>
+                    <select id="trip-days" required>
+                        <option value="1">1 Day</option>
+                        <option value="2">2 Days</option>
+                        <option value="3" selected>3 Days</option>
+                        <option value="4">4 Days</option>
+                        <option value="5">5 Days</option>
+                        <option value="7">7 Days</option>
+                        <option value="10">10 Days</option>
+                        <option value="14">14 Days</option>
+                    </select>
+                </div>
+
+                <div class="planner-field">
+                    <label for="trip-budget">YOUR BUDGET (₹)</label>
+                    <input id="trip-budget" type="number"
+                           placeholder="e.g. 10000" min="1"
+                           max="10000000" required>
+                </div>
+
+                <div class="planner-field">
+                    <label for="trip-interests">YOUR INTERESTS</label>
+                    <input id="trip-interests" type="text"
+                           placeholder="Beaches, food, adventure..."
+                           maxlength="500">
+                </div>
+
+            </div>
+
+            <button type="submit" class="planner-submit"
+                    id="planner-button">
+                ✦ Generate My Travel Plan
+            </button>
+
+        </form>
+
+        <div id="itinerary-result" class="planner-result"
+             aria-live="polite"></div>
+
+        <div id="budget-summary" class="budget-summary"
+             style="display:none;">
+
+            <h3>💰 Trip Budget Summary</h3>
+
+            <div class="budget-grid">
+
+                <div class="budget-card">
+                    <span>Your Budget</span>
+                    <h2 id="your-budget">₹0</h2>
+                </div>
+
+                <div class="budget-card">
+                    <span>Estimated Cost</span>
+                    <h2 id="total-cost">₹0</h2>
+                </div>
+
+                <div class="budget-card">
+                    <span>Remaining Budget</span>
+                    <h2 id="remaining-budget">₹0</h2>
+                </div>
+
+            </div>
+
+            <p id="budget-message"></p>
+
+        </div>
+
+    </div>
+</section>
+        <!-- MY TRIPS SECTION -->
+
+        <section class="planner-section" id="my-trips">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">YOUR SAVED JOURNEYS</span>
+                    <h2>My Trips.</h2>
+                </div>
+                <span class="demo-label">SAVED TRIPS</span>
+            </div>
+
+            <div class="planner-card">
+
+                <p>Your saved travel plans are waiting for you.</p>
+
+                <div id="my-trips-list">
+                    <p>Loading your trips...</p>
+                </div>
+
+            </div>
+
+<section class="planner-section" id="my-bookings">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">YOUR FLIGHT RESERVATIONS</span>
+            <h2>My Bookings.</h2>
+        </div>
+        <span class="demo-label">BOOKING HISTORY</span>
+    </div>
+
+    <div class="planner-card">
+        <p>Your flight booking history is available here.</p>
+
+        <div id="my-bookings-list">
+            <p>Loading your bookings...</p>
+        </div>
+    </div>
+
+</section>
+
+
+        </section>
+
+        <!-- END MY TRIPS SECTION -->
+        
+        <!-- AI CHAT ASSISTANT -->
+
+        <section class="assistant-section" id="assistant">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">POWERED BY GROQ + MCP</span>
+                    <h2>Your AI travel co-pilot.</h2>
+                </div>
+                <span class="demo-label">MULTILINGUAL AI</span>
+            </div>
+
+            <div class="chat-card">
+
+                <div class="chat-top">
+                    <div class="ai-avatar">✦</div>
+
+                    <div>
+                        <strong>TripPilot Assistant</strong>
+                        <small><i></i> Ready to plan your journey</small>
+                    </div>
+
+                    <span class="chat-language">EN · HI · MR</span>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message assistant-message">
+                        <span class="message-icon">✦</span>
+                        <div>
+                            <strong>Hello, traveller!</strong>
+                            <p>
+                                I'm your personal travel assistant.
+                                Ask me about flights, hotels or your next adventure.
+                                मी मराठीतही बोलू शकतो!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="suggestions">
+                    <button onclick="quickMessage('Show flights from Pune to Delhi')">
+                        ✈ Find flights
+                    </button>
+
+                    <button onclick="quickMessage('Find hotels in Delhi')">
+                        ⌂ Find hotels
+                    </button>
+
+                    <button onclick="quickMessage('माझ्या bookings दाखव')">
+                        ▤ My bookings
+                    </button>
+                </div>
+
+                <form class="chat-input" id="chat-form">
+                    <input
+                        id="chat-input"
+                        placeholder="Ask anything about your journey..."
+                        autocomplete="off"
+                    >
+                    <button type="submit">↑</button>
+                </form>
+
+                <p class="chat-disclaimer">
+                    TripPilot AI uses demo travel data.
+                    No real booking or payment is made.
+                </p>
+
+            </div>
+        </section>
+
+        <!-- DESTINATIONS -->
+
+        <section class="destinations" id="hotels">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">CURATED INSPIRATION</span>
+                    <h2>Places worth the journey.</h2>
+                </div>
+                <span class="demo-label">EXPLORE</span>
+            </div>
+
+            <div class="destination-grid">
+
+                <article class="destination-card destination-one">
+                    <div class="destination-overlay">
+                        <span>INDIA · MOUNTAINS</span>
+                        <h3>Manali</h3>
+                        <p>Where the mountains call.</p>
+                    </div>
+                </article>
+
+                <article class="destination-card destination-two">
+                    <div class="destination-overlay">
+                        <span>INDIA · HERITAGE</span>
+                        <h3>Jaipur</h3>
+                        <p>A city painted in stories.</p>
+                    </div>
+                </article>
+
+                <article class="destination-card destination-three">
+                    <div class="destination-overlay">
+                        <span>INDIA · COAST</span>
+                        <h3>Goa</h3>
+                        <p>Find your own kind of blue.</p>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <footer>
+            <a class="brand" href="#">
+                <span class="brand-icon">✦</span> TripPilot AI
+            </a>
+            <span>Made for curious travellers. ✦</span>
+        </footer>
+
+    </main>
+</div>
+
+<script src="/static/script.js"></script>
+
+
+
+<!-- ITINERARY PLANNER JAVASCRIPT -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    console.log("PLANNER JAVASCRIPT STARTED");
+
+    const form = document.getElementById("itinerary-form");
+    const button = document.getElementById("planner-button");
+    const resultBox = document.getElementById("itinerary-result");
+
+    const budgetSummary = document.getElementById("budget-summary");
+    const yourBudget = document.getElementById("your-budget");
+    const totalCost = document.getElementById("total-cost");
+    const remainingBudget = document.getElementById("remaining-budget");
+    const budgetMessage = document.getElementById("budget-message");
+
+    if (!form || !button || !resultBox || !budgetSummary) {
+        console.error("Planner HTML elements are missing.");
+        return;
+    }
+
+    let currentPlan = null;
+
+    // GENERATE TRAVEL PLAN
+
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        console.log("ITINERARY FORM SUBMITTED SUCCESSFULLY");
+
+        const destination =
+            document.getElementById("trip-destination").value.trim();
+
+        const days =
+            Number(document.getElementById("trip-days").value);
+
+        const budget =
+            Number(document.getElementById("trip-budget").value);
+
+        const interests =
+            document.getElementById("trip-interests").value.trim();
+
+        if (!destination || !days || !budget || budget <= 0) {
+            resultBox.textContent = "Please enter valid travel details.";
+            resultBox.className = "planner-result planner-error";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "✦ Creating your travel plan...";
+
+        resultBox.textContent =
+            "Your AI travel planner is preparing your journey...";
+
+        budgetSummary.style.display = "none";
+
+        try {
+
+            const response = await fetch("/plan-itinerary", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    destination: destination,
+                    days: days,
+                    budget: budget,
+                    interests: interests
+                })
+            });
+
+            const data = await response.json();
+
+            console.log("ITINERARY API RESPONSE:", data);
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Unable to generate itinerary."
+                );
+            }
+
+            currentPlan = data.itinerary ?? data.plan ?? data;
+
+            displayItinerary(currentPlan, budget);
+
+        } catch (error) {
+
+            console.error("Planner Error:", error);
+
+            resultBox.textContent = "Error: " + error.message;
+            resultBox.className = "planner-result planner-error";
+
+            budgetSummary.style.display = "none";
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "✦ Generate My Travel Plan";
+
+        }
+    });
+
+    // DISPLAY ITINERARY
+
+    function displayItinerary(plan, budget) {
+
+        resultBox.replaceChildren();
+
+        if (!plan) {
+            resultBox.textContent = "No itinerary was returned.";
+            return;
+        }
+
+        // Handle plain text response
+
+        if (typeof plan === "string") {
+            const text = document.createElement("pre");
+            text.textContent = plan;
+            text.style.whiteSpace = "pre-wrap";
+            resultBox.appendChild(text);
+            return;
+        }
+
+        if (typeof plan !== "object") {
+            resultBox.textContent = "Invalid itinerary response.";
+            return;
+        }
+
+        const heading = document.createElement("h2");
+
+        heading.textContent =
+            (plan.destination || "Your Trip") + " Travel Itinerary";
+
+        resultBox.appendChild(heading);
+
+        const duration = document.createElement("p");
+
+        duration.textContent =
+            "Duration: " + (plan.duration_days || plan.days?.length || 0) + " days";
+
+        resultBox.appendChild(duration);
+
+        // Support text-based itinerary
+
+        const itineraryText =
+            plan.itinerary ||
+            plan.plan ||
+            plan.itinerary_text;
+
+        if (typeof itineraryText === "string" && itineraryText.trim()) {
+
+            const itinerary = document.createElement("pre");
+
+            itinerary.textContent = itineraryText;
+            itinerary.style.whiteSpace = "pre-wrap";
+            itinerary.style.lineHeight = "1.8";
+            itinerary.style.fontFamily = "inherit";
+
+            resultBox.appendChild(itinerary);
+        }
+
+        // Support day-wise itinerary
+
+        if (Array.isArray(plan.days)) {
+
+            plan.days.forEach(function (day) {
+
+                const dayCard = document.createElement("div");
+                dayCard.className = "planner-day";
+
+                const dayTitle = document.createElement("h3");
+
+                dayTitle.textContent =
+                    "Day " + day.day + " – " +
+                    (day.title || "Travel Plan");
+
+                dayCard.appendChild(dayTitle);
+
+                if (Array.isArray(day.activities)) {
+
+                    day.activities.forEach(function (activity) {
+
+                        const activityBox =
+                            document.createElement("div");
+
+                        activityBox.className = "planner-activity";
+
+                        const activityTitle =
+                            document.createElement("strong");
+
+                        activityTitle.textContent =
+                            (activity.time || "") + " – " +
+                            (activity.activity || activity.name || "");
+
+                        const cost = document.createElement("p");
+
+                        cost.textContent =
+                            "Estimated Cost: ₹" +
+                            Number(activity.estimated_cost || 0)
+                                .toLocaleString("en-IN");
+
+                        activityBox.append(
+                            activityTitle,
+                            cost
+                        );
+
+                        dayCard.appendChild(activityBox);
+
+                    });
+                }
+
+                resultBox.appendChild(dayCard);
+
+            });
+        }
+
+        const estimatedCost =
+            Number(plan.estimated_total_cost || 0);
+
+        const remaining = budget - estimatedCost;
+
+        const totalBox = document.createElement("div");
+        totalBox.className = "planner-total";
+
+        const total = document.createElement("h3");
+
+        total.textContent =
+            "Estimated Total: ₹" +
+            estimatedCost.toLocaleString("en-IN");
+
+        const note = document.createElement("p");
+
+        note.textContent =
+            plan.budget_note || "All travel costs are approximate estimates.";
+
+        totalBox.append(total, note);
+        resultBox.appendChild(totalBox);
+
+        // BUDGET SUMMARY
+
+        yourBudget.textContent =
+            "₹" + budget.toLocaleString("en-IN");
+
+        totalCost.textContent =
+            "₹" + estimatedCost.toLocaleString("en-IN");
+
+        remainingBudget.textContent =
+            "₹" + Math.abs(remaining).toLocaleString("en-IN");
+
+        if (remaining >= 0) {
+
+            budgetMessage.textContent =
+                "✅ Great! You are within your budget.";
+
+            remainingBudget.style.color = "green";
+            budgetMessage.style.color = "green";
+
+        } else {
+
+            budgetMessage.textContent =
+                "⚠️ Your trip exceeds your budget by ₹" +
+                Math.abs(remaining).toLocaleString("en-IN");
+
+            remainingBudget.style.color = "red";
+            budgetMessage.style.color = "red";
+        }
+
+        budgetSummary.style.display = "block";
+
+        // PDF BUTTON
+
+        let pdfButton = document.getElementById("download-pdf");
+
+        if (!pdfButton) {
+
+            pdfButton = document.createElement("button");
+            pdfButton.id = "download-pdf";
+            pdfButton.type = "button";
+            pdfButton.textContent = "📄 Download Travel Plan PDF";
+
+            pdfButton.style.cssText =
+                "margin-top:18px;padding:14px 22px;" +
+                "background:#102b35;color:white;border:none;" +
+                "border-radius:10px;font-weight:700;cursor:pointer;";
+
+            budgetSummary.appendChild(pdfButton);
+        }
+
+        pdfButton.onclick = async function () {
+
+            if (typeof html2pdf === "undefined") {
+                alert("PDF library is not loaded. Please refresh the page.");
+                return;
+            }
+
+            const pdfContent = document.createElement("div");
+
+            pdfContent.style.cssText =
+                "width:750px;padding:30px;background:white;" +
+                "color:#222;font-family:Arial,sans-serif;";
+
+            const pdfTitle = document.createElement("h1");
+
+            pdfTitle.textContent = "TripPilot AI - Travel Plan";
+
+            pdfContent.appendChild(pdfTitle);
+            pdfContent.appendChild(resultBox.cloneNode(true));
+
+            document.body.appendChild(pdfContent);
+
+            try {
+
+                await html2pdf()
+                    .set({
+                        margin: 10,
+                        filename: "TripPilotAI-Travel-Plan.pdf",
+                        image: { type: "jpeg", quality: 0.98 },
+                        html2canvas: {
+                            scale: 2,
+                            useCORS: true,
+                            backgroundColor: "#ffffff"
+                        },
+                        jsPDF: {
+                            unit: "mm",
+                            format: "a4",
+                            orientation: "portrait"
+                        }
+                    })
+                    .from(pdfContent)
+                    .save();
+
+            } catch (error) {
+
+                console.error("PDF Error:", error);
+                alert("PDF generation failed.");
+
+            } finally {
+
+                pdfContent.remove();
+            }
+        };
+
+        // SAVE TRIP BUTTON
+
+        let saveButton = document.getElementById("save-trip-button");
+
+        if (!saveButton) {
+
+            saveButton = document.createElement("button");
+            saveButton.id = "save-trip-button";
+            saveButton.type = "button";
+            saveButton.textContent = "💾 Save This Trip";
+
+            saveButton.style.cssText =
+                "margin:15px 10px 0 0;padding:14px 22px;" +
+                "background:#183d35;color:white;border:none;" +
+                "border-radius:10px;font-weight:700;cursor:pointer;";
+
+            budgetSummary.appendChild(saveButton);
+        }
+
+        saveButton.onclick = async function () {
+
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+
+            try {
+
+                const response = await fetch("/save-itinerary", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        destination: document.getElementById("trip-destination").value.trim(),
+                        days: Number(document.getElementById("trip-days").value),
+                        budget: Number(document.getElementById("trip-budget").value),
+                        interests: document.getElementById("trip-interests").value.trim(),
+                        itinerary_text: resultBox.innerText,
+                        estimated_total_cost: estimatedCost
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail || "Unable to save trip."
+                    );
+                }
+
+                saveButton.textContent = "✅ Trip Saved!";
+
+                alert("Your trip has been saved successfully!");
+
+                if (typeof loadMyTrips === "function") {
+                    loadMyTrips();
+                }
+
+            } catch (error) {
+
+                console.error("Save Error:", error);
+
+                alert("Unable to save trip: " + error.message);
+
+                saveButton.textContent = "💾 Save This Trip";
+
+            } finally {
+
+                saveButton.disabled = false;
+            }
+        };
+    }
+
+});
+
+</script>
+<script>
+async function loadMyTrips() {
+    const container = document.getElementById("my-trips-list");
+
+    if (!container) {
+        console.error("my-trips-list element not found");
+        return;
+    }
+
+    container.textContent = "Loading your trips...";
+
+    try {
+        const response = await fetch("/my-trips");
+
+        if (!response.ok) {
+            throw new Error("Unable to load trips");
+        }
+
+        const data = await response.json();
+
+        container.replaceChildren();
+
+        if (!data.trips || data.trips.length === 0) {
+            container.textContent = "No saved trips yet.";
+            return;
+        }
+
+        data.trips.forEach(trip => {
+            const card = document.createElement("div");
+            card.className = "budget-card";
+            card.style.marginBottom = "16px";
+            card.style.padding = "22px";
+
+            const title = document.createElement("h3");
+            title.textContent = "📍 " + trip.destination;
+
+            const days = document.createElement("p");
+            days.textContent = "🗓 Duration: " + trip.days + " days";
+
+            const budget = document.createElement("p");
+            budget.textContent = "💰 Budget: ₹" +
+                Number(trip.budget).toLocaleString("en-IN");
+
+            const interests = document.createElement("p");
+            interests.textContent = "✨ Interests: " +
+                (trip.interests || "Not specified");
+
+            const cost = document.createElement("p");
+            cost.textContent = "📊 Estimated Total Cost: ₹" +
+                Number(trip.estimated_total_cost || 0).toLocaleString("en-IN");
+
+            const heading = document.createElement("h4");
+            heading.textContent = "🗺️ Complete Travel Itinerary";
+
+            const itinerary = document.createElement("p");
+            itinerary.textContent =
+                trip.itinerary?.itinerary ||
+                trip.itinerary_text ||
+                "Itinerary not available.";
+
+            itinerary.style.whiteSpace = "pre-wrap";
+
+            const date = document.createElement("small");
+            date.textContent = trip.created_at
+                ? "Saved on: " +
+                  new Date(trip.created_at).toLocaleDateString("en-IN")
+                : "Saved trip";
+
+            
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "🗑️ Delete Trip";
+deleteButton.style.marginTop = "15px";
+deleteButton.style.padding = "10px 18px";
+deleteButton.style.background = "#dc3545";
+deleteButton.style.color = "white";
+deleteButton.style.border = "none";
+deleteButton.style.borderRadius = "8px";
+deleteButton.style.cursor = "pointer";
+
+deleteButton.addEventListener("click", async function () {
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this trip?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+        const response = await fetch(
+            `/delete-trip/${trip.id}`,
+            { method: "DELETE" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Delete failed");
+        }
+
+        alert("Trip deleted successfully!");
+
+        loadMyTrips();
+
+    } catch (error) {
+        console.error("Delete Error:", error);
+        alert(error.message);
+    }
+});
+
+card.append(
+    title,
+    days,
+    budget,
+    interests,
+    cost,
+    heading,
+    itinerary,
+    date,
+    deleteButton
+);
+
+container.appendChild(card);
+
+        });
+
+    } catch (error) {
+        console.error("My Trips Error:", error);
+        container.textContent = error.message;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadMyTrips);
+
+async function loadMyBookings() {
+
+    const container = document.getElementById("my-bookings-list");
+
+    if (!container) return;
+
+    container.textContent = "Loading your bookings...";
+
+    try {
+
+        const response = await fetch("/my-bookings");
+
+        if (!response.ok) {
+            throw new Error("Unable to load bookings.");
+        }
+
+        const data = await response.json();
+
+        container.replaceChildren();
+
+        if (!data.bookings || data.bookings.length === 0) {
+            container.textContent = "No bookings found yet.";
+            return;
+        }
+
+        data.bookings.forEach(booking => {
+
+            const card = document.createElement("div");
+
+            card.className = "budget-card";
+            card.style.marginBottom = "16px";
+            card.style.padding = "22px";
+
+            const title = document.createElement("h3");
+            title.textContent = "✈️ " + booking.airline;
+
+            const bookingId = document.createElement("p");
+            bookingId.textContent = "🎫 Booking ID: " + booking.booking_id;
+
+            const passenger = document.createElement("p");
+            passenger.textContent = "👤 Passenger: " + booking.passenger_name;
+
+            const route = document.createElement("p");
+            route.textContent =
+                "📍 " + booking.origin + " → " + booking.destination;
+
+            const price = document.createElement("p");
+            price.textContent =
+                "💰 Ticket Price: ₹" +
+                Number(booking.price).toLocaleString("en-IN");
+
+            const status = document.createElement("p");
+            status.textContent = "📌 Status: " + booking.status;
+
+            const date = document.createElement("small");
+            date.textContent = booking.created_at
+                ? "Booked on: " +
+                  new Date(booking.created_at).toLocaleDateString("en-IN")
+                : "Booking date unavailable";
+
+            card.append(
+                title,
+                bookingId,
+                passenger,
+                route,
+                price,
+                status,
+                date
+            );
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("My Bookings Error:", error);
+        container.textContent = error.message;
+
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadMyBookings);
+
+
+</script>
+
+</body>
+</html>
